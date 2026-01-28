@@ -1,0 +1,31 @@
+version: '3.5'
+
+services:
+  db:
+    image: mariadb:10.5
+    container_name: librenms-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=librenms
+      - MYSQL_USER=librenms
+      - MYSQL_PASSWORD=password
+    volumes:
+      - ./db:/var/lib/mysql
+
+  librenms:
+    image: librenms/librenms:latest
+    container_name: librenms
+    ports:
+      - "8000:8000"
+    environment:
+      - TZ=Europe/Paris
+      - PUID=1000
+      - PGID=1000
+      - DB_HOST=db
+      - DB_NAME=librenms
+      - DB_USER=librenms
+      - DB_PASSWORD=password
+    volumes:
+      - ./librenms:/data
+    depends_on:
+      - db
