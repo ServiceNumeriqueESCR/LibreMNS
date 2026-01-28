@@ -10,7 +10,8 @@ services:
       - MYSQL_DATABASE=librenms
       - MYSQL_USER=librenms
       - MYSQL_PASSWORD=librenms_pass
-    # Paramètres MariaDB requis pour LibreNMS
+    ports:
+      - "3306:3306" # OUVERTURE POUR LA SONDE
     command:
       - mysqld
       - --innodb-file-per-table=1
@@ -24,6 +25,8 @@ services:
     image: redis:6.2-alpine
     container_name: librenms-redis
     restart: always
+    ports:
+      - "6379:6379" # OUVERTURE POUR LA SONDE
 
   librenms:
     image: librenms/librenms:latest
