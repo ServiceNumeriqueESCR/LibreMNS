@@ -4,19 +4,36 @@ services:
   db:
     image: mariadb:10.5
     container_name: librenms-db
+    restart: always
     environment:
-      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_ROOT_PASSWORD=librenms_root
       - MYSQL_DATABASE=librenms
       - MYSQL_USER=librenms
-      - MYSQL_PASSWORD=password
+      - MYSQL_PASSWORD=librenms_pass
+    # Paramètres MariaDB requis pour LibreNMS
+    command:
+      - mysqld
+      - --innodb-file-per-table=1
+      - --lower-case-table-names=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./db:/var/lib/mysql
+      - librenms_db:/var/lib/mysql
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: librenms-redis
+    restart: always
 
   librenms:
     image: librenms/librenms:latest
     container_name: librenms
+    restart: always
     ports:
       - "8000:8000"
+    depends_on:
+      - db
+      - redis
     environment:
       - TZ=Europe/Paris
       - PUID=1000
@@ -24,8 +41,11 @@ services:
       - DB_HOST=db
       - DB_NAME=librenms
       - DB_USER=librenms
-      - DB_PASSWORD=password
+      - DB_PASSWORD=librenms_pass
+      - DB_TIMEOUT=60
     volumes:
-      - ./librenms:/data
-    depends_on:
-      - db
+      - librenms_data:/data
+
+volumes:
+  librenms_db:
+  librenms_data:
